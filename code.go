@@ -13,11 +13,16 @@ type Code struct {
 	Number string
 }
 
+const fc2Label = "FC2-PPV"
+
+func (c Code) isFC2() bool { return c.Label == fc2Label }
+
 func (c Code) String() string { return c.Label + "-" + c.Number }
 
 var (
 	taggedCodeRE = regexp.MustCompile(`(?i)#\s*(\d{0,3})([a-z]{2,8})[-_ ](\d{2,5})(?:[^0-9a-z]|$)`)
 	dashCodeRE   = regexp.MustCompile(`(?i)(?:^|[^0-9a-z])(\d{0,3})([a-z]{2,8})[-_](\d{2,5})(?:[^0-9]|$)`)
+	fc2RE        = regexp.MustCompile(`(?i)(?:^|[^0-9a-z])fc2[-_ ]*(?:ppv)?[-_ ]*(\d{5,8})(?:[^0-9]|$)`)
 	bareCodeRE   = regexp.MustCompile(`(?i)^\s*(\d{0,3})([a-z]{2,8}) ?(\d{3,5})\s*$`)
 )
 
@@ -30,7 +35,11 @@ var notLabels = map[string]bool{
 
 // ExtractCode finds the product code in a filename or search text. A code
 // after "#" wins, then a dashed one, then text that is only a code ("mida533").
+// FC2 articles have their own number, which no other code can be mistaken for.
 func ExtractCode(text string) (Code, bool) {
+	if m := fc2RE.FindStringSubmatch(text); m != nil {
+		return newCode("", fc2Label, m[1])
+	}
 	for _, re := range []*regexp.Regexp{taggedCodeRE, dashCodeRE, bareCodeRE} {
 		for _, m := range re.FindAllStringSubmatch(text, -1) {
 			if c, ok := newCode(m[1], m[2], m[3]); ok {

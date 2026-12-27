@@ -36,7 +36,10 @@ func TestExtractCode(t *testing.T) {
 		"Young Libertines #975 - Camel Toe":  "",
 		"Some Movie Part-02":                 "",
 		"Blade Runner 2049":                  "",
-		"FC2-PPV-1234567":                    "",
+		"FC2-PPV-1234567":                    "FC2-PPV-1234567",
+		"fc2ppv 1234567 sample":              "FC2-PPV-1234567",
+		"FC2 #FC2-PPV-1234567 - A Title":     "FC2-PPV-1234567",
+		"FC2-1234567_1":                      "FC2-PPV-1234567",
 	} {
 		c, ok := ExtractCode(in)
 		got := ""
@@ -302,4 +305,61 @@ func TestFirstImage(t *testing.T) {
 	if artRank("https://shop.example.com/scene.jpg") != notPortrait {
 		t.Error("an unknown shop's thumbnail is no poster")
 	}
+}
+
+const fc2Page = `<html><head><title>FC2-PPV-1234567 見本</title><script type="application/ld+json">{"@type":"Product","productID":"1234567","name":"見本の題名","description":"一行目\r\n二行目","image":{"url":"https://example.com/1.jpg","@type":"ImageObject"}}</script></head>
+<body><p class="items_article_info">01:03:05</p><a data-article-seller-name>見本チャンネル</a>
+<div class="items_article_softDevice"><ul><li>PC</li></ul></div><div class="items_article_softDevice"><p>販売日 : 2026/04/08</p></div>
+<section class="items_article_TagArea"><a data-tag="見本">見本</a><a data-tag="見本">見本</a><a data-tag="例">例</a></section></body></html>`
+
+func TestFC2(t *testing.T) {
+	code, _ := ExtractCode("FC2-PPV-1234567")
+	got, err := parseFC2(fc2Page, code)
+	want := []Work{{Title: "見本の題名", Overview: "一行目\n二行目", Date: "2026-04-08", Runtime: 63, Studio: "見本チャンネル", Genres: []string{"見本", "例"},
+		Posters: []string{"https://example.com/1.jpg"}, Covers: []string{"https://example.com/1.jpg"}}}
+	if err != nil || !reflect.DeepEqual(got, want) {
+		t.Errorf("%+v %v", got, err)
+	}
+	other, _ := ExtractCode("FC2-PPV-7654321")
+	if got, err := parseFC2(fc2Page, other); got != nil || err != nil {
+		t.Error("took another article's page", got, err)
+	}
+	if got, err := parseFC2("<title>お探しの商品が見つかりませんでした</title>", code); got != nil || err != nil {
+		t.Error("a withdrawn article is an answer, not an error", got, err)
+	}
+	if _, err := parseFC2("<title>Just a moment</title>", code); err == nil {
+		t.Error("an unknown page must be an error")
+	}
+	if lengthMinutes("21:40") != 22 {
+		t.Error("mm:ss read wrongly")
+	}
+
+	// Only FC2 is asked about its numbers, and only about those.
+	for _, v := range []string{"", "javbus"} {
+		asked := map[string]bool{}
+		rec := func(id string) Source { return recorder{id, asked} }
+		l := NewLookup(rec("avbase"), rec("fc2"), rec("javbus"))
+		_, srv := configured(v, l)
+		for q, wantID := range map[string]string{"FC2-PPV-1234567": "FC2-PPV-1234567@2026-04-08"} {
+			r, err := srv.Search(context.Background(), &pluginv1.SearchMetadataRequest{Query: q, ItemType: "movie"})
+			if err != nil || len(r.Results) != 1 || r.Results[0].ProviderId != wantID {
+				t.Errorf("%q: %v %v", v, r, err)
+			}
+		}
+		if len(asked) != 1 || !asked["fc2"] {
+			t.Errorf("%q asked %v", v, asked)
+		}
+	}
+}
+
+type recorder struct {
+	id    string
+	asked map[string]bool
+}
+
+func (r recorder) ID() string { return r.id }
+
+func (r recorder) Lookup(context.Context, Code) ([]Work, error) {
+	r.asked[r.id] = true
+	return []Work{{Title: "見本の題名", Date: "2026-04-08"}}, nil
 }

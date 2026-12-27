@@ -10,6 +10,7 @@ import (
 	"net/url"
 	"path"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -503,4 +504,86 @@ func jsDate(s string) string {
 		return ""
 	}
 	return t.Format(time.DateOnly)
+}
+
+// ---- FC2 Content Market: the shop itself, for FC2-PPV numbers ----
+
+type fc2 struct{ *site }
+
+func (fc2) ID() string { return "fc2" }
+
+func (f fc2) Lookup(ctx context.Context, code Code) ([]Work, error) {
+	page, err := f.do(ctx, http.MethodGet, "/article/"+code.Number+"/", nil, nil)
+	if errors.Is(err, errNotFound) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return parseFC2(page, code)
+}
+
+var fc2DateRE = regexp.MustCompile(`(\d{4})/(\d{2})/(\d{2})`)
+
+func parseFC2(page string, code Code) ([]Work, error) {
+	doc, err := goquery.NewDocumentFromReader(strings.NewReader(page))
+	if err != nil {
+		return nil, err
+	}
+	var product struct {
+		Type        string `json:"@type"`
+		ID          string `json:"productID"`
+		Name        string `json:"name"`
+		Description string `json:"description"`
+		Image       struct {
+			URL string `json:"url"`
+		} `json:"image"`
+	}
+	doc.Find(`script[type="application/ld+json"]`).EachWithBreak(func(_ int, s *goquery.Selection) bool {
+		return json.Unmarshal([]byte(s.Text()), &product) != nil || product.Type != "Product"
+	})
+	if product.Type != "Product" {
+		// A withdrawn article gets a page that says so, with status 200.
+		if strings.Contains(doc.Find("title").Text(), "見つかりません") {
+			return nil, nil
+		}
+		return nil, errors.New("fc2 did not return an article page")
+	}
+	if product.ID != code.Number {
+		return nil, nil
+	}
+	w := Work{
+		Title:    clean(product.Name),
+		Overview: strings.TrimSpace(strings.ReplaceAll(product.Description, "\r\n", "\n")),
+		Studio:   clean(doc.Find("a[data-article-seller-name]").First().Text()),
+		Runtime:  lengthMinutes(clean(doc.Find("p.items_article_info").First().Text())),
+	}
+	doc.Find("div.items_article_softDevice p").Each(func(_ int, p *goquery.Selection) {
+		if m := fc2DateRE.FindStringSubmatch(p.Text()); m != nil && w.Date == "" {
+			w.Date = m[1] + "-" + m[2] + "-" + m[3]
+		}
+	})
+	doc.Find("section.items_article_TagArea a[data-tag]").Each(func(_ int, a *goquery.Selection) {
+		if g := clean(a.AttrOr("data-tag", "")); g != "" && !slices.Contains(w.Genres, g) {
+			w.Genres = append(w.Genres, g)
+		}
+	})
+	if product.Image.URL != "" {
+		w.Posters = []string{product.Image.URL}
+		w.Covers = w.Posters
+	}
+	return []Work{w}, nil
+}
+
+// lengthMinutes rounds "21:40" or "01:03:05" to minutes.
+func lengthMinutes(s string) int {
+	parts := strings.Split(s, ":")
+	if len(parts) < 2 {
+		return 0
+	}
+	sec := 0
+	for _, p := range parts {
+		sec = sec*60 + firstInt(p)
+	}
+	return (sec + 30) / 60
 }

@@ -32,9 +32,9 @@ func main() {
 
 func configured(variant string, lookup *Lookup) ([]byte, *server) {
 	if variant == "javbus" {
-		return manifestJavBus, &server{id: "javbus", sites: []string{"javbus"}, lookup: lookup}
+		return manifestJavBus, &server{id: "javbus", sites: []string{"javbus", "fc2"}, lookup: lookup}
 	}
-	return manifestMain, &server{id: "jav", sites: []string{"avbase", "jav321"}, lookup: lookup}
+	return manifestMain, &server{id: "jav", sites: []string{"avbase", "jav321", "fc2"}, lookup: lookup}
 }
 
 // defaultLookup gives each plugin only the sites it needs, so that JavBus,
@@ -42,8 +42,9 @@ func configured(variant string, lookup *Lookup) ([]byte, *server) {
 // AVBase: both then report the same release year, which Silo compares.
 func defaultLookup(variant string) *Lookup {
 	av := avbase{newSite("https://www.avbase.net", 700*time.Millisecond)}
+	shop := fc2{newSite("https://adult.contents.fc2.com", 2*time.Second)}
 	if variant == "javbus" {
-		return NewLookup(av, javbus{newSite("https://www.javbus.com", 2*time.Second)})
+		return NewLookup(av, shop, javbus{newSite("https://www.javbus.com", 2*time.Second)})
 	}
-	return NewLookup(av, jav321{newSite("https://www.jav321.com", 700*time.Millisecond)})
+	return NewLookup(av, shop, jav321{newSite("https://www.jav321.com", 700*time.Millisecond)})
 }

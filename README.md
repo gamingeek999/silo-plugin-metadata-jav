@@ -29,7 +29,7 @@ Both are off by default in other libraries.
 ## Not matched automatically
 
 - A code that two films share (`ABF-068`), or that only one plugin finds (`476MLA-276`): use Identify.
-- FC2 numbers and files with no code.
+- FC2 articles that were withdrawn from the shop, and files with no code.
 
 Titles and plots are in Japanese; genres are in English and cast names are romanized where known.
 

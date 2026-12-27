@@ -19,7 +19,8 @@ type Record struct {
 	Cover  string
 	// Found holds the sites that themselves list this film. Each plugin answers
 	// only when one of its own sites does, so two plugins agreeing is real
-	// agreement and Silo can rely on it.
+	// agreement and Silo can rely on it. FC2 is a site of both: its number is
+	// looked up in the shop that issued it, so there is nothing to corroborate.
 	Found map[string]bool
 }
 
@@ -109,6 +110,9 @@ func (l *Lookup) fetch(ctx context.Context, code Code) *Result {
 	errs := make([]error, len(l.sources))
 	var wg sync.WaitGroup
 	for i, s := range l.sources {
+		if code.isFC2() != (s.ID() == "fc2") {
+			continue // only FC2 lists its articles, and nothing else
+		}
 		wg.Go(func() { works[i], errs[i] = s.Lookup(ctx, code) })
 	}
 	wg.Wait()
