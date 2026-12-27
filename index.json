@@ -1,0 +1,113 @@
+{
+  "plugins": [
+    {
+      "manifest": {
+        "capabilities": [
+          {
+            "description": "Titles, plots, cast, studio and artwork for JAV files, found by the product code in the file name. Uses AVBase and Jav321.",
+            "display_name": "JAV Metadata",
+            "id": "jav",
+            "metadata": {
+              "default_enabled": false,
+              "default_priority": {
+                "movie": 1
+              }
+            },
+            "type": "metadata_provider.v1"
+          }
+        ],
+        "global_config_schema": [],
+        "plugin_id": "local.jav",
+        "presentation": {
+          "description_markdown": "Titles, plots, cast, studio and artwork for JAV files, found by the product code in the file name. Uses AVBase and Jav321.",
+          "display_name": "JAV Metadata",
+          "publisher_name": "gamingeek999",
+          "publisher_url": "https://github.com/gamingeek999",
+          "setup_markdown": "Install **JAV Metadata** and **JAV Metadata - JavBus** together. In the JAV library's movie provider chain turn both on and turn TMDB, TVDB and other providers off. Silo accepts a match when both agree on a file's code.",
+          "source_url": "https://github.com/gamingeek999/silo-plugin-metadata-jav",
+          "summary": "Identifies JAV files by product code."
+        },
+        "silo_api_version": "v1",
+        "supported_platforms": [
+          {
+            "arch": "amd64",
+            "os": "linux"
+          },
+          {
+            "arch": "arm64",
+            "os": "linux"
+          }
+        ],
+        "version": "0.1.2"
+      },
+      "repo_url": "https://github.com/gamingeek999/silo-plugin-metadata-jav",
+      "binaries": {
+        "linux/amd64": {
+          "url": "https://github.com/gamingeek999/silo-plugin-metadata-jav/releases/download/v0.1.2/silo-plugin-metadata-jav-linux-amd64",
+          "checksum": "d95e06e8cdd4cd4b9c05f4b88aac3ffd957b6eeec79787b9a92c0121238f8982"
+        },
+        "linux/arm64": {
+          "url": "https://github.com/gamingeek999/silo-plugin-metadata-jav/releases/download/v0.1.2/silo-plugin-metadata-jav-linux-arm64",
+          "checksum": "da63170c63f93daddc69438d9ecaf9088eebd02a051908672f5d16f39a67a8cc"
+        }
+      },
+      "tag": "v0.1.2"
+    },
+    {
+      "manifest": {
+        "capabilities": [
+          {
+            "description": "Second opinion for JAV Metadata: confirms the product code with JavBus and adds English genres.",
+            "display_name": "JAV Metadata - JavBus",
+            "id": "javbus",
+            "metadata": {
+              "default_enabled": false,
+              "default_priority": {
+                "movie": 2
+              },
+              "lookup_provider_ids": [
+                "jav"
+              ]
+            },
+            "type": "metadata_provider.v1"
+          }
+        ],
+        "global_config_schema": [],
+        "plugin_id": "local.javbus",
+        "presentation": {
+          "description_markdown": "Second opinion for JAV Metadata: confirms the product code with JavBus and adds English genres.",
+          "display_name": "JAV Metadata - JavBus",
+          "publisher_name": "gamingeek999",
+          "publisher_url": "https://github.com/gamingeek999",
+          "setup_markdown": "Install **JAV Metadata** and **JAV Metadata - JavBus** together. In the JAV library's movie provider chain turn both on and turn TMDB, TVDB and other providers off. Silo accepts a match when both agree on a file's code.",
+          "source_url": "https://github.com/gamingeek999/silo-plugin-metadata-jav",
+          "summary": "Confirms JAV codes with JavBus."
+        },
+        "silo_api_version": "v1",
+        "supported_platforms": [
+          {
+            "arch": "amd64",
+            "os": "linux"
+          },
+          {
+            "arch": "arm64",
+            "os": "linux"
+          }
+        ],
+        "version": "0.1.2"
+      },
+      "repo_url": "https://github.com/gamingeek999/silo-plugin-metadata-jav",
+      "binaries": {
+        "linux/amd64": {
+          "url": "https://github.com/gamingeek999/silo-plugin-metadata-jav/releases/download/v0.1.2/silo-plugin-metadata-jav-javbus-linux-amd64",
+          "checksum": "e8a2f9e27d35d033dcf330702e8e79c4b04338761d9ebb8f9473a4ce4ef4a899"
+        },
+        "linux/arm64": {
+          "url": "https://github.com/gamingeek999/silo-plugin-metadata-jav/releases/download/v0.1.2/silo-plugin-metadata-jav-javbus-linux-arm64",
+          "checksum": "36f4440be3299ef2be88ca368f7bab9e754b9665ce2cc04c3a5d0f201f6eff20"
+        }
+      },
+      "tag": "v0.1.2"
+    }
+  ]
+}
