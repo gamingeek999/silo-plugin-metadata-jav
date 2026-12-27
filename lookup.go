@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -235,26 +236,42 @@ func (l *Lookup) pickArt(ctx context.Context, r *Record) {
 	r.Cover = l.firstImage(ctx, r.Covers)
 }
 
-// firstImage returns the first large version that exists, else the first
-// ordinary one that does.
+// Shops by the size of their pictures. Their thumbnails are portrait covers;
+// those of other shops may be anything.
+const (
+	largeFanza = iota // see highRes
+	mgstage           // 422x600
+	duga              // 240x340
+	fanza             // 147x200
+	notPortrait
+)
+
+func artRank(u string) int {
+	switch {
+	case strings.Contains(u, "://awsimgsrc.dmm.co.jp/"):
+		return largeFanza
+	case strings.Contains(u, "://image.mgstage.com/"):
+		return mgstage
+	case strings.Contains(u, "://pic.duga.jp/"):
+		return duga
+	case strings.Contains(u, "dmm.co.jp/"):
+		return fanza
+	}
+	return notPortrait
+}
+
+// firstImage returns the picture that exists from the best shop.
 func (l *Lookup) firstImage(ctx context.Context, urls []string) string {
-	var ordered, plain []string
-	seen := map[string]bool{}
-	add := func(list *[]string, u string) {
-		if u != "" && !seen[u] {
-			seen[u] = true
-			*list = append(*list, u)
-		}
-	}
+	var list []string
 	for _, u := range urls {
-		if strings.Contains(u, "awsimgsrc.dmm.co.jp") {
-			add(&ordered, u)
-		} else {
-			add(&ordered, highRes(u))
-			add(&plain, u)
+		for _, u := range []string{highRes(u), u} {
+			if u != "" && !slices.Contains(list, u) {
+				list = append(list, u)
+			}
 		}
 	}
-	for _, u := range append(ordered, plain...) {
+	slices.SortStableFunc(list, func(a, b string) int { return artRank(a) - artRank(b) })
+	for _, u := range list {
 		if l.exists(ctx, u) {
 			return u
 		}

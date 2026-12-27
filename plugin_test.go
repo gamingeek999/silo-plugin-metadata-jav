@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -266,4 +267,39 @@ func TestLive(t *testing.T) {
 			len(it.Overview), len(it.Genres), strings.Contains(it.PosterPath, "awsimgsrc"), it.BackdropPath != "", strings.Join(cast, ", "), errA, errB, time.Since(start).Seconds())
 	}
 	fmt.Printf("confirmed by both plugins: %d of %d\n", both, total)
+}
+
+type roundTrip func(*http.Request) (*http.Response, error)
+
+func (f roundTrip) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+func TestFirstImage(t *testing.T) {
+	const (
+		small = "https://pics.dmm.co.jp/digital/video/abc00123/abc00123ps.jpg"
+		large = "https://awsimgsrc.dmm.co.jp/pics_dig/digital/video/abc00123/abc00123ps.jpg"
+		mg    = "https://image.mgstage.com/images/sample/abc/123/h1_abc-123.jpg"
+		du    = "https://pic.duga.jp/unsecure/sample/123/noauth/jacket_240.jpg"
+	)
+	for _, x := range []struct {
+		missing []string
+		want    string
+	}{
+		{nil, large}, {[]string{large}, mg}, {[]string{large, mg}, du}, {[]string{large, mg, du}, small}, {[]string{large, mg, du, small}, ""},
+	} {
+		l := &Lookup{images: &http.Client{Transport: roundTrip(func(r *http.Request) (*http.Response, error) {
+			w := httptest.NewRecorder()
+			if slices.Contains(x.missing, r.URL.String()) {
+				w.WriteHeader(http.StatusNotFound)
+			} else {
+				w.Header().Set("Content-Type", "image/jpeg")
+			}
+			return w.Result(), nil
+		})}}
+		if got := l.firstImage(context.Background(), []string{du, small, mg}); got != x.want {
+			t.Errorf("without %v: %s", x.missing, got)
+		}
+	}
+	if artRank("https://shop.example.com/scene.jpg") != notPortrait {
+		t.Error("an unknown shop's thumbnail is no poster")
+	}
 }

@@ -242,7 +242,7 @@ func parseAVBase(page string, code Code) ([]Work, error) {
 					work.Overview = d
 				}
 			}
-			if strings.Contains(p.ThumbnailURL, "dmm.co.jp") {
+			if artRank(p.ThumbnailURL) < notPortrait {
 				work.Posters = append(work.Posters, p.ThumbnailURL)
 			}
 			if p.ImageURL != "" {
