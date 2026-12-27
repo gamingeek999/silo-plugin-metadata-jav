@@ -1,0 +1,43 @@
+{
+  "plugin_id": "local.javbus",
+  "version": "0.1.2",
+  "checksum": "__CHECKSUM__",
+  "silo_api_version": "v1",
+  "presentation": {
+    "display_name": "JAV Metadata - JavBus",
+    "summary": "Confirms JAV codes with JavBus.",
+    "description_markdown": "Second opinion for JAV Metadata: confirms the product code with JavBus and adds English genres.",
+    "setup_markdown": "Install **JAV Metadata** and **JAV Metadata - JavBus** together. In the JAV library's movie provider chain turn both on and turn TMDB, TVDB and other providers off. Silo accepts a match when both agree on a file's code.",
+    "source_url": "https://github.com/gamingeek999/silo-plugin-metadata-jav",
+    "publisher_name": "gamingeek999",
+    "publisher_url": "https://github.com/gamingeek999"
+  },
+  "supported_platforms": [
+    {
+      "os": "linux",
+      "arch": "amd64"
+    },
+    {
+      "os": "linux",
+      "arch": "arm64"
+    }
+  ],
+  "capabilities": [
+    {
+      "type": "metadata_provider.v1",
+      "id": "javbus",
+      "display_name": "JAV Metadata - JavBus",
+      "description": "Second opinion for JAV Metadata: confirms the product code with JavBus and adds English genres.",
+      "metadata": {
+        "default_priority": {
+          "movie": 2
+        },
+        "default_enabled": false,
+        "lookup_provider_ids": [
+          "jav"
+        ]
+      }
+    }
+  ],
+  "global_config_schema": []
+}

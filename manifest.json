@@ -1,0 +1,40 @@
+{
+  "plugin_id": "local.jav",
+  "version": "0.1.2",
+  "checksum": "__CHECKSUM__",
+  "silo_api_version": "v1",
+  "presentation": {
+    "display_name": "JAV Metadata",
+    "summary": "Identifies JAV files by product code.",
+    "description_markdown": "Titles, plots, cast, studio and artwork for JAV files, found by the product code in the file name. Uses AVBase and Jav321.",
+    "setup_markdown": "Install **JAV Metadata** and **JAV Metadata - JavBus** together. In the JAV library's movie provider chain turn both on and turn TMDB, TVDB and other providers off. Silo accepts a match when both agree on a file's code.",
+    "source_url": "https://github.com/gamingeek999/silo-plugin-metadata-jav",
+    "publisher_name": "gamingeek999",
+    "publisher_url": "https://github.com/gamingeek999"
+  },
+  "supported_platforms": [
+    {
+      "os": "linux",
+      "arch": "amd64"
+    },
+    {
+      "os": "linux",
+      "arch": "arm64"
+    }
+  ],
+  "capabilities": [
+    {
+      "type": "metadata_provider.v1",
+      "id": "jav",
+      "display_name": "JAV Metadata",
+      "description": "Titles, plots, cast, studio and artwork for JAV files, found by the product code in the file name. Uses AVBase and Jav321.",
+      "metadata": {
+        "default_priority": {
+          "movie": 1
+        },
+        "default_enabled": false
+      }
+    }
+  ],
+  "global_config_schema": []
+}
